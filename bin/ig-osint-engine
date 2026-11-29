@@ -1,23 +1,41 @@
 #!/usr/bin/env python3
-"""ig-osint-engine launcher - run the tool by its name."""
+"""ig-osint-engine launcher - run the tool by its name.
+
+Works from any directory, whether invoked from the repo or from
+venv/bin/ after installation.
+"""
 import os
 import sys
 from pathlib import Path
 
-# Resolve the repo root (this file lives in <repo>/bin/)
-HERE = Path(__file__).resolve().parent
-ROOT = HERE.parent
 
-# Prefer the local venv Python/modules if present
+def find_root():
+    """Walk up from this file until we find main.py (the repo root)."""
+    here = Path(__file__).resolve().parent
+    for candidate in [here, *here.parents]:
+        if (candidate / "main.py").is_file() and (candidate / "modules").is_dir():
+            return candidate
+    raise RuntimeError(
+        "Cannot locate ig-osint-engine repo root (main.py + modules/). "
+        "Is the launcher inside the cloned repository?"
+    )
+
+
+ROOT = find_root()
+
+# If a local venv exists, make sure its packages are importable
 venv_site = ROOT / "venv" / "lib"
 if venv_site.exists():
     for pydir in sorted(venv_site.glob("python*/site-packages")):
-        sys.path.insert(0, str(pydir))
+        if str(pydir) not in sys.path:
+            sys.path.insert(0, str(pydir))
 
-sys.path.insert(0, str(ROOT))
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
 os.chdir(ROOT)
 
-from main import main
+from main import main  # noqa: E402
 
 if __name__ == "__main__":
     main()
