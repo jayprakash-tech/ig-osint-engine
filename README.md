@@ -80,6 +80,38 @@ This tool is for educational and ethical security research only. Comply with Ins
 - Timezone inference is a heuristic estimate, not proof of physical location.
 - Only research public accounts you are authorized to analyze, and respect rate limits and Instagram's Terms of Service.
 
+## Two Ways to Use It
 
+**Interactive shell (recommended for humans):**
+
+    python main.py --cookies cookies.json
+
+You get the banner once, then a prompt:
+
+    ig-osint> target takla4697
+    ig-osint(@takla4697)> profile
+    ig-osint(@takla4697)> recon
+    ig-osint(@takla4697)> status
+    ig-osint(@takla4697)> exit
+
+Type `help` inside the shell for the full command list.
+
+**One-shot CLI (for scripts and cron):**
+
+    python main.py --cookies cookies.json harvest --username target --profile-only
+    python main.py --cookies cookies.json recon --username target --yes
+
+Add `--yes` in cron jobs so HIGH-risk prompts don't block unattended runs.
+
+## Safety: The SessionGuardian
+
+Every network operation passes through a guardian that protects your burner:
+
+- **Daily request budget** (default 300/day) - stops runaway sessions.
+- **Post-429 hard cooldown** - after any rate limit, network calls are blocked for 30 min to prevent ban escalation.
+- **Risk-tiered consent** - LOW runs silent, MEDIUM asks Y/n, HIGH requires you to type `yes`.
+- **Consent log** - every HIGH-risk decision is recorded locally.
+
+Check your standing anytime with `status` (shell) or by reading `data/guardian_state.json`.
 ## License
 MIT License
